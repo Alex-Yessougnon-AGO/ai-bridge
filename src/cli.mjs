@@ -13,6 +13,7 @@ import * as statusCmd from './commands/status.mjs';
 import * as memoryCmd from './commands/memory.mjs';
 import * as resetCmd from './commands/reset.mjs';
 import * as browserCmd from './commands/browser.mjs';
+import * as navCmd from './commands/nav.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'package.json'), 'utf8'));
@@ -66,6 +67,8 @@ COMMANDES
   reset [provider|all]          Efface un cooldown (redonne la main à une IA tout de suite)
   memory add|list|path          Mémoire partagée (LEARNINGS.md)
   browser start|stop|status     Contrôle le Chrome autonome dédié
+  nav <sous-commande>           Pilote le navigateur : tabs, open, read, snapshot, click, type,
+                                press, eval, wait, shot
   doctor                        Vérifie l'environnement (node, chrome, config, ports)
   config                        Affiche la configuration effective
   version                       Affiche la version
@@ -95,6 +98,21 @@ Traite ~/.ai-bridge/inbox.md (une question par ligne). --watch : boucle continue
   reset: `ai-bridge reset [chatgpt|claude|grok|gemini|all]
 
 Efface les cooldowns de limite (le fournisseur redevient disponible immédiatement).`,
+  nav: `ai-bridge nav <tabs|open|read|snapshot|click|type|press|eval|wait|shot> [...] [--json]
+
+Pilote complet du navigateur autonome (aucune confirmation demandée) :
+  tabs                                   liste les onglets
+  open <url> [--new]                     ouvre une URL (remplace l'onglet courant, ou --new)
+  read [--selector css] [--max N]        texte visible de la page (ou d'un élément)
+  snapshot [--max N]                     éléments interactifs (refs @eN pour click/type)
+  click <@eN|css|texte> [--tab ref]      clic souris réel
+  type <@eN|css> "<texte>" [--clear] [--enter]   saisie propre
+  press <Enter|Escape|Tab|...>           touche clavier
+  eval "<expression JS>"                 exécute du JS dans la page
+  wait --text <str> | --selector <css> [--timeout 30]
+  shot <fichier.png>                     capture d'écran
+
+Les bannières cookies / consentement sont fermées automatiquement avant chaque action.`,
   browser: `ai-bridge browser start|stop|status [--json]
 
 Démarre/arrête/lit l'état du Chrome autonome dédié (profil séparé, port 9223+).`,
@@ -152,6 +170,8 @@ export async function main(argv, { env = process.env, cwd = process.cwd() } = {}
       return memoryCmd.run(ctx);
     case 'browser':
       return browserCmd.run(ctx);
+    case 'nav':
+      return navCmd.run(ctx);
     default:
       process.stderr.write(`Commande inconnue : "${cmd}". Lancez "ai-bridge help".\n`);
       return 1;

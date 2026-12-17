@@ -331,15 +331,35 @@ export async function startBrowser({
   }
 
   const passwordStore = detectPasswordStore(profileDir);
+  // Flags "autonomie" : aucune boîte de dialogue, bulle ou écran de bienvenue ne bloque le pilotage.
   const args = [
     `--remote-debugging-port=${chosenPort}`,
     `--user-data-dir=${profileDir}`,
     '--profile-directory=Default',
+    '--remote-allow-origins=*',
     '--no-first-run',
     '--no-default-browser-check',
     '--disable-blink-features=AutomationControlled',
     '--disable-background-networking',
     '--disable-sync',
+    '--no-service-autorun',
+    '--disable-popup-blocking',
+    '--disable-prompt-on-repost',
+    '--disable-search-engine-choice-screen',
+    '--hide-crash-restore-bubble',
+    '--disable-session-crashed-bubble',
+    '--noerrdialogs',
+    '--disable-translate',
+    '--disable-component-update',
+    '--disable-client-side-phishing-detection',
+    '--disable-domain-reliability',
+    '--disable-background-timer-throttling',
+    '--disable-renderer-backgrounding',
+    '--disable-backgrounding-occluded-windows',
+    '--metrics-recording-only',
+    '--no-pings',
+    '--autoplay-policy=no-user-gesture-required',
+    '--disable-features=Translate,MediaRouter,OptimizationHints,InterestFeedContentSuggestions,PrivacySandboxSettings4,AcceptCHFrame,CalculateNativeWinOcclusion,ChromeWhatsNewUI,AutofillServerCommunication',
     '--renderer-process-limit=4',
     '--window-size=1320,860',
   ];
@@ -407,21 +427,31 @@ export async function stopBrowser() {
     await cdp.close();
   }
 
-  // Wait up to 3s for port to close
-  for (let i = 0; i < 15; i++) {
+  // Wait up to 5s for a graceful CDP Browser.close
+  for (let i = 0; i < 25; i++) {
     if (!(await isPortOpen(state.port))) break;
     await new Promise((r) => setTimeout(r, 200));
   }
 
-  // Surgical fallback ONLY on recorded PID if cmdline still matches our profile
+  // Fallback chirurgical uniquement sur le PID enregistré si sa cmdline correspond toujours au profil
+  const waitDead = async (pid, tries = 12) => {
+    for (let i = 0; i < tries && isPidAlive(pid); i++) await new Promise((r) => setTimeout(r, 200));
+    return !isPidAlive(pid);
+  };
   if (state.pid && isPidAlive(state.pid)) {
     try {
-      if (readCmdline(state.pid).includes(state.profile)) {
-        process.kill(state.pid, 'SIGTERM');
-      }
+      if (readCmdline(state.pid).includes(state.profile)) process.kill(state.pid, 'SIGTERM');
     } catch {}
+    if (!(await waitDead(state.pid, 12))) {
+      try { process.kill(state.pid, 'SIGKILL'); } catch {}
+      await waitDead(state.pid, 12);
+    }
   }
 
+  for (let i = 0; i < 10; i++) {
+    if (!(await isPortOpen(state.port))) break;
+    await new Promise((r) => setTimeout(r, 200));
+  }
   const stillOpen = await isPortOpen(state.port);
   if (!stillOpen) {
     try { fs.unlinkSync(STATE_FILE); } catch {}

@@ -56,6 +56,7 @@ ai-bridge ask "Résume-moi ce fichier" # ChatGPT → Claude → Grok → Gemini 
 | `ai-bridge reset [provider\|all]` | efface un cooldown (redonne la main tout de suite) |
 | `ai-bridge memory add\|list\|path` | mémoire partagée (`LEARNINGS.md`) |
 | `ai-bridge browser start\|stop\|status` | navigateur autonome dédié |
+| `ai-bridge nav <tabs\|open\|read\|snapshot\|click\|type\|press\|eval\|wait\|shot>` | pilotage complet du navigateur, sans confirmation |
 | `ai-bridge doctor` | diagnostic de l'environnement |
 | `ai-bridge config` | configuration effective |
 | `ai-bridge help [commande]` | aide, y compris par commande |
@@ -105,6 +106,17 @@ ou variables d'environnement :
 Variables : `AI_BRIDGE_HOME`, `AI_BRIDGE_PRIORITY="claude,chatgpt"`, `AI_BRIDGE_TIMEOUT`,
 `AI_BRIDGE_NO_FALLBACK=1`. Détails : [docs/config.md](docs/config.md).
 
+## Autonomie : zéro confirmation dans le navigateur
+
+- **Aucune boîte de dialogue** : Chrome est lancé avec `--no-first-run`, `--disable-search-engine-choice-screen`,
+  `--hide-crash-restore-bubble`, `--noerrdialogs`, `--disable-popup-blocking`…
+- **Bannières cookies fermées toutes seules** avant chaque action (`dismissOverlays`).
+- **Dialogs JavaScript acceptés automatiquement** (`Page.handleJavaScriptDialog`).
+- **Pilotage complet** : `nav open / read / snapshot / click / type / press / eval / wait / shot`.
+- La seule chose à faire une fois : se connecter aux IA web dans la fenêtre dédiée (le profil garde la session).
+
+Détails : [docs/autonomy.md](docs/autonomy.md).
+
 ## Cross-platform
 
 | | Linux | macOS | Windows |
@@ -119,6 +131,7 @@ Variables : `AI_BRIDGE_HOME`, `AI_BRIDGE_PRIORITY="claude,chatgpt"`, `AI_BRIDGE_
 - [Architecture](docs/architecture.md) — modules, flux, choix techniques
 - [Limites & bascule](docs/limits-and-fallback.md) — heuristiques, reset, cooldown
 - [Configuration](docs/config.md)
+- [Autonomie navigateur](docs/autonomy.md) — flags, cookies, dialogs, `nav`
 - [Cross-platform](docs/cross-platform.md)
 - [Dépannage](docs/troubleshooting.md)
 - [Contribuer](docs/contributing.md)
@@ -126,7 +139,7 @@ Variables : `AI_BRIDGE_HOME`, `AI_BRIDGE_PRIORITY="claude,chatgpt"`, `AI_BRIDGE_
 ## Développement
 
 ```bash
-node --test          # 32 tests, aucun mock de navigateur requis
+node --test          # 36 tests, aucun mock de navigateur requis
 node bin/ai-bridge.mjs help
 ```
 

@@ -44,6 +44,11 @@ test('memory add puis list', () => {
   assert.match(list, /test learning/);
 });
 
+test('help nav et des commandes', () => {
+  assert.match(run(['help', 'nav']), /nav <tabs\|open\|read\|snapshot\|click/);
+  assert.match(run(['help']), /nav <sous-commande>/);
+});
+
 test('commande inconnue → code 1', () => {
   assert.throws(() => run(['bidule']), (err) => err.status === 1);
 });

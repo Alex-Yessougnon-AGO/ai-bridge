@@ -1,6 +1,7 @@
 // browser/client.mjs — pont entre ai-bridge et le navigateur autonome (web-autopilot vendoré)
 
 import { CdpClient } from './cdp.mjs';
+import { dismissOverlays } from './autonomy.mjs';
 import {
   AI_PROVIDERS,
   findOrOpenAiTab,
@@ -49,6 +50,8 @@ export async function askProvider(port, provider, prompt, { timeoutSec = 180, st
   await cdp.connect();
   try {
     await cdp.send('Page.enable').catch(() => {});
+    // aucune bannière cookies / consentement ne doit gêner l'envoi
+    await dismissOverlays(cdp);
     const before = await sendPromptToAi(cdp, provider, prompt);
     const opts = { timeoutSec };
     if (stableMs) opts.stableMs = stableMs;

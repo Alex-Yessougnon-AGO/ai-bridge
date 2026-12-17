@@ -2,6 +2,24 @@
 
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) · [SemVer](https://semver.org/).
 
+## [0.2.0] — 2026-12-17
+
+### Ajouté
+- `ai-bridge nav` : pilotage complet du navigateur (tabs, open, read, snapshot, click, type,
+  press, eval, wait, shot) — avec refs `@eN`, sélecteur CSS ou texte, `--json`, `--tab`.
+- `src/browser/autonomy.mjs` : fermeture automatique des bannières cookies / consentement
+  (`COOKIE_SELECTORS`, `dismissOverlays`) avant chaque écriture à une IA et après `nav open`.
+- Flags Chrome « autonomie » : `--no-first-run`, `--disable-search-engine-choice-screen`,
+  `--hide-crash-restore-bubble`, `--disable-session-crashed-bubble`, `--noerrdialogs`,
+  `--disable-popup-blocking`, `--disable-translate`, `--disable-component-update`,
+  `--remote-allow-origins=*`, etc.
+- `docs/autonomy.md`.
+
+### Corrigé
+- `browser stop` ferme réellement Chrome (attente 5 s → SIGTERM → SIGKILL, port libéré).
+- Un onglet/dialog bloqué est fermé avant chaque action.
+- Chemins de tests agnostiques OS (Windows/macOS/Linux).
+
 ## [0.1.0] — 2026-12-16
 
 ### Ajouté
