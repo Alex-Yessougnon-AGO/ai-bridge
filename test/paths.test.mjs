@@ -8,7 +8,7 @@ const norm = (p) => p.split(path.sep).join('/');
 
 test('expandHome', () => {
   assert.equal(norm(expandHome('~/x', '/home/u')), '/home/u/x');
-  assert.equal(norm(expandHome('/abs', '/home/u')), norm(path.resolve('/abs')));
+  assert.equal(expandHome('/abs', '/home/u'), '/abs');
 });
 
 test('appHome respecte AI_BRIDGE_HOME', () => {
