@@ -22,6 +22,7 @@ Ordre de priorité de lecture (le dernier gagne) :
 | `browser.port` | `0` | 0 = scan automatique 9223→9230 |
 | `browser.headless` | `false` | lancer Chrome sans fenêtre |
 | `browser.startTimeoutSec` | `90` | attente max du endpoint CDP au démarrage (un profil qui restaure ses onglets peut être lent) |
+| `tabReadySec` | `30` | attente max que l'onglet de l'IA soit prêt (champ de saisie visible) |
 | `replyStabilityMs` | `2600` | stabilité de texte avant de conclure à la fin |
 | `pollMs` | `600` | fréquence d'observation |
 

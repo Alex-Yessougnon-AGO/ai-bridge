@@ -306,8 +306,11 @@ export async function sendPromptToAi(cdp, providerKey, prompt) {
   if (before.status === 'login_required') {
     throw new Error(`${cfg.name} demande une connexion (URL: ${before.url}). Connectez-vous une seule fois dans la fenêtre Chrome autonome.`);
   }
-  if (before.status === 'challenge') {
-    throw new Error(`${cfg.name} affiche un contrôle anti-bot / Cloudflare. Résolvez-le une fois dans la fenêtre Chrome autonome.`);
+  if (before.status === 'challenge' || /__cf_chl|cf_chl_|challenges\.cloudflare/.test(before.url || '')) {
+    throw new Error(
+      `${cfg.name} : contrôle Cloudflare en cours (${String(before.url || '').split('?')[0]}). ` +
+      `Ouvrez la fenêtre autonome et validez-le une fois : ai-bridge nav open ${cfg.url}`,
+    );
   }
   if (!before.hasInput || !before.inputCenter) {
     throw new Error(`Champ de saisie introuvable sur ${cfg.name} (URL: ${before.url}, status: ${before.status}).`);

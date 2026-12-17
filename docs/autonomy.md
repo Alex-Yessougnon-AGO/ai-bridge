@@ -61,6 +61,13 @@ ai-bridge nav shot /tmp/page.png
 
 Tout accepte `--json`, `--tab <ref>` (id, index ou mot du titre/URL).
 
+## 4 bis. Attente de l'onglet avant envoi
+
+`waitForTabReady()` (dans `src/browser/client.mjs`) interroge l'onglet toutes les 500 ms pendant
+`tabReadySec` (30 s par défaut) jusqu'à ce que le champ de saisie soit visible. Les navigations
+ou rechargements en cours (SPA, Cloudflare « Un instant… ») sont tolérés : l'inspection est
+relancée sans échouer.
+
 ## 5. Ce qui exige encore une action humaine (une seule fois)
 
 - **Connexion** aux IA web (cookie de session) : à faire une fois dans la fenêtre ;

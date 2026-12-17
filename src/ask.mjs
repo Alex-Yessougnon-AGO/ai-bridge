@@ -73,6 +73,7 @@ export async function askWithFallback({
         timeoutSec: timeoutSec ?? config.timeoutSec,
         stableMs: config.replyStabilityMs,
         pollMs: config.pollMs,
+        tabReadySec: config.tabReadySec,
       });
 
       const det = detectLimit(res.reply, { now });

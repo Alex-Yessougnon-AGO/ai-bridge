@@ -2,6 +2,13 @@
 
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) · [SemVer](https://semver.org/).
 
+## [0.2.2] — 2026-12-17
+
+### Corrigé
+- Attente de l'onglet avant envoi (`tabReadySec`, 30 s) : gère les SPA lentes et les
+  redirections/challenges Cloudflare transitoires, et tolère les navigations pendant l'inspection.
+- Message explicite quand une page est en challenge Cloudflare (`__cf_chl`).
+
 ## [0.2.1] — 2026-12-17
 
 ### Corrigé

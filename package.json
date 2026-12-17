@@ -1,6 +1,6 @@
 {
   "name": "ai-bridge",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Pont IA local ↔ IA web (ChatGPT, Claude, Grok, Gemini) : CLI zéro dépendance, bascule automatique en cas de limite d'usage.",
   "type": "module",
   "bin": {
