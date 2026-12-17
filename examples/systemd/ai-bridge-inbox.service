@@ -1,0 +1,7 @@
+[Unit]
+Description=ai-bridge — traite la boite inbox (ChatGPT prioritaire, bascule auto)
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/ai-bridge inbox

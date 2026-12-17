@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    name: ${{ matrix.os }} / node ${{ matrix.node }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Tests (node --test)
+        run: node --test
+      - name: CLI help
+        run: node bin/ai-bridge.mjs help
+      - name: CLI providers
+        run: node bin/ai-bridge.mjs providers --json
+      - name: CLI init (dossier temporaire)
+        run: node bin/ai-bridge.mjs init --json
+        env:
+          AI_BRIDGE_HOME: ${{ runner.temp }}/ai-bridge-ci

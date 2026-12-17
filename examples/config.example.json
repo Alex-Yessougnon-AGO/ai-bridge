@@ -1,0 +1,11 @@
+{
+  "priority": ["chatgpt", "claude", "grok", "gemini"],
+  "timeoutSec": 180,
+  "cooldownMinutes": { "limit": 60, "transient": 5 },
+  "autoFallback": true,
+  "saveReplies": true,
+  "disabled": [],
+  "browser": { "engine": "chrome", "port": 0, "headless": false },
+  "replyStabilityMs": 2600,
+  "pollMs": 600
+}

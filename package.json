@@ -1,0 +1,49 @@
+{
+  "name": "ai-bridge",
+  "version": "0.1.0",
+  "description": "Pont IA local ↔ IA web (ChatGPT, Claude, Grok, Gemini) : CLI zéro dépendance, bascule automatique en cas de limite d'usage.",
+  "type": "module",
+  "bin": {
+    "ai-bridge": "bin/ai-bridge.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "files": [
+    "bin",
+    "src",
+    "docs",
+    "examples",
+    "LICENSE",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "test": "node --test",
+    "lint": "node --check bin/ai-bridge.mjs && node --check src/cli.mjs",
+    "start": "node bin/ai-bridge.mjs"
+  },
+  "keywords": [
+    "ai",
+    "cli",
+    "chatgpt",
+    "claude",
+    "grok",
+    "gemini",
+    "cdp",
+    "bridge",
+    "chomedp",
+    "fallback",
+    "rate-limit"
+  ],
+  "author": "Alex AGO",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Alex-Yessougnon-AGO/ai-bridge.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Alex-Yessougnon-AGO/ai-bridge/issues"
+  },
+  "homepage": "https://github.com/Alex-Yessougnon-AGO/ai-bridge#readme"
+}
