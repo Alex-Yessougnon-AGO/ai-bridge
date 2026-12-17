@@ -16,7 +16,7 @@ export const DEFAULT_CONFIG = Object.freeze({
   saveReplies: true,
   providers: { chatgpt: {}, claude: {}, grok: {}, gemini: {} },
   disabled: [],
-  browser: { engine: 'chrome', port: 0, headless: false },
+  browser: { engine: 'chrome', port: 0, headless: false, startTimeoutSec: 90 },
   replyStabilityMs: 2600,
   pollMs: 600,
 });

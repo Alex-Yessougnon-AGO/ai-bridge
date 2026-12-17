@@ -37,6 +37,7 @@ export async function ensurePort(config, { autoStart = true } = {}) {
       engine: config?.browser?.engine || 'chrome',
       port: explicit,
       headless: Boolean(config?.browser?.headless),
+      startTimeoutSec: config?.browser?.startTimeoutSec,
     });
     return started.port;
   }

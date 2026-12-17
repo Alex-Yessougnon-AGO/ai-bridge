@@ -2,6 +2,12 @@
 
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) · [SemVer](https://semver.org/).
 
+## [0.2.1] — 2026-12-17
+
+### Corrigé
+- Démarrage Chrome : délai CDP réglable (`browser.startTimeoutSec`, 90 s par défaut) au lieu de 60 s fixes.
+- Nettoyage automatique des verrous de profil périmés (`SingletonLock` d'un Chrome tué brutalement).
+
 ## [0.2.0] — 2026-12-17
 
 ### Ajouté

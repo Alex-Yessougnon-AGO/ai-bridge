@@ -281,12 +281,33 @@ export async function resolveActivePort(explicitPort) {
   throw new Error('Aucun navigateur autonome actif. Lancez : web-autopilot start');
 }
 
+/** Supprime les verrous de profil laissés par un Chrome tué brutalement (SingletonLock périmé). */
+export function cleanStaleLocks(profileDir) {
+  let removed = false;
+  try {
+    const lock = path.join(profileDir, 'SingletonLock');
+    // lstat : le lien est souvent "cassé" (il pointe vers un nom d'hôte-pid), donc existsSync dirait false
+    let target;
+    try { target = fs.readlinkSync(lock); } catch { return false; } // ex. "cachyos-x8664-12345" (Linux)
+    const pid = Number(String(target).split('-').pop());
+    if (!pid || isPidAlive(pid)) return false;
+    for (const f of ['SingletonLock', 'SingletonCookie', 'SingletonSocket']) {
+      try {
+        fs.unlinkSync(path.join(profileDir, f));
+        removed = true;
+      } catch {}
+    }
+  } catch {}
+  return removed;
+}
+
 export async function startBrowser({
   engine = 'chrome',
   port = undefined,
   headless = false,
   profile = undefined,
   url = 'about:blank',
+  startTimeoutSec = 90,
 } = {}) {
   if (!['chrome', 'chromium'].includes(engine)) {
     throw new Error(`Moteur non supporté pour CDP autonome: ${engine} (utilisez chrome ou chromium)`);
@@ -330,6 +351,7 @@ export async function startBrowser({
     throw new Error(`Le port ${chosenPort} est déjà occupé (${existingOnChosen.mode}). Essayez --port ${chosenPort + 1}.`);
   }
 
+  cleanStaleLocks(profileDir);
   const passwordStore = detectPasswordStore(profileDir);
   // Flags "autonomie" : aucune boîte de dialogue, bulle ou écran de bienvenue ne bloque le pilotage.
   const args = [
@@ -377,9 +399,10 @@ export async function startBrowser({
   child.unref();
   fs.closeSync(logFd);
 
-  // A copied desktop profile can take 30–45 seconds on first startup while restoring
-  // its tabs/extensions. Do not report a false failure after 15 seconds.
-  const deadline = Date.now() + 60000;
+  // Un profil qui restaure ses onglets/extensions peut prendre 30–60 s au démarrage
+  // (surtout sur disque dur). Le délai est réglable : browser.startTimeoutSec.
+  const timeoutMs = Math.max(5, Number(startTimeoutSec) || 90) * 1000;
+  const deadline = Date.now() + timeoutMs;
   let probe = null;
   while (Date.now() < deadline) {
     if (!isPidAlive(child.pid)) break;
@@ -393,8 +416,8 @@ export async function startBrowser({
       try { process.kill(child.pid, 'SIGTERM'); } catch {}
     }
     throw new Error(
-      `Chrome n'a pas rendu son endpoint CDP joignable avant le délai de 60 s sur :${chosenPort}; ` +
-      `voir ${LOG_FILE}. Le profil n'est pas considéré comme fautif.`,
+      `Chrome n'a pas rendu son endpoint CDP joignable avant ${Math.round(timeoutMs / 1000)} s sur :${chosenPort} ; ` +
+      `voir ${LOG_FILE}. (Astuce : augmenter browser.startTimeoutSec, ou fermer les onglets lourds du profil.)`,
     );
   }
 

@@ -11,6 +11,7 @@ export async function run({ args = [], config, json = false } = {}) {
       engine: config.browser?.engine || 'chrome',
       port: config.browser?.port || undefined,
       headless: Boolean(config.browser?.headless),
+      startTimeoutSec: config.browser?.startTimeoutSec,
     });
     print(json ? res : `navigateur ${res.alreadyRunning ? 'déjà actif' : 'démarré'} sur :${res.port}`, { json });
     return 0;
